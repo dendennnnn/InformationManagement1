@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Student Parking Reservation & Monitoring System</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css">
+<script src="scriptCode.js" defer></script>
+
+</head>
+<body>
+ 
+<!-- =================== LOGIN SCREEN =================== -->
+<div id="screen-login" class="screen active">
+  <div class="login-box">
+    <div class="cit-logo">CIT</div>
+    <h1>Student Parking Reservation<br>and Monitoring System</h1>
+    <p>Cebu Institute of Technology – University</p>
+ 
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="setLoginTab('student')">Student</button>
+      <button class="login-tab" onclick="setLoginTab('admin')">Admin</button>
+    </div>
+ 
+    <div id="login-student-form">
+      <div class="form-row">
+        <label>Student ID</label>
+        <input type="text" id="inp-studentid" placeholder="24-0183-580">
+      </div>
+      <div class="form-row">
+        <label>Password</label>
+        <input type="password" id="inp-pass" placeholder="••••••••">
+      </div>
+      <button class="btn btn-maroon" onclick="doStudentLogin()">Log In</button>
+    </div>
+ 
+    <div id="login-admin-form" style="display:none;">
+      <div class="form-row">
+        <label>Admin Email</label>
+        <input type="email" id="inp-admin-email" placeholder="admin@cit.edu">
+      </div>
+      <div class="form-row">
+        <label>Password</label>
+        <input type="password" id="inp-admin-pass" placeholder="••••••••">
+      </div>
+      <button class="btn btn-maroon" onclick="doAdminLogin()">Log In</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- =================== STUDENT APP =================== -->
+<div id="screen-student" class="screen">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo">P</div>
+        <div>
+          <span>ParkEase<br><small>CIT-U System</small></span>
+        </div>
+      </div>
+      <div class="sidebar-user">
+        <div class="name" id="s-name-display">Danielle Ben Ibale</div>
+        <div class="role">Student Driver · <span id="s-id-display">2024-10045</span></div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" onclick="showPage('s','dashboard',this)"><span class="icon">🏠</span> Dashboard</div>
+        <div class="nav-item" onclick="showPage('s','vehicles',this)"><span class="icon">🚗</span> My Vehicles</div>
+        <div class="nav-item" onclick="showPage('s','slots',this)"><span class="icon">🅿️</span> Parking Slots</div>
+        <div class="nav-item" onclick="showPage('s','reserve',this)"><span class="icon">📅</span> Reserve Slot</div>
+        <div class="nav-item" onclick="showPage('s','history',this)"><span class="icon">📋</span> Parking History</div>
+      </nav>
+      <div class="sidebar-footer">
+        <button onclick="logout()">⬅ Log Out</button>
+      </div>
+    </aside>
+ 
+    <div class="main-content">
+      <!-- DASHBOARD -->
+      <div id="s-page-dashboard" class="page active">
+        <div class="topbar">
+          <div>
+            <div class="topbar-title">Welcome back, <span id="s-welcome-name">Juan</span> 👋</div>
+            <div class="topbar-date" id="today-date"></div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="label">Available Slots</div><div class="value" id="d-avail">8</div><div class="hint">Out of 12 total</div></div>
+          <div class="stat-card"><div class="label">Total Parked</div><div class="value">12</div><div class="hint">Right now</div></div>
+          <div class="stat-card"><div class="label">Registered Vehicles</div><div class="value" id="d-vehicles">1</div><div class="hint">In your account</div></div>
+          <div class="stat-card"><div class="label">Peak Hours</div><div class="value" style="font-size:16px;margin-top:4px;">7AM–9AM</div><div class="hint">Most congested</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Quick Slot Overview</div>
+          <div class="slot-grid" id="dash-slot-grid"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Recent Parking Activity</div>
+          <table>
+            <thead><tr><th>Date</th><th>Slot</th><th>Entry</th><th>Exit</th><th>Duration</th></tr></thead>
+            <tbody>
+              <tr><td>03/02/26</td><td><span style="font-family:'DM Mono',monospace;">A1</span></td><td>7:00 AM</td><td>9:00 AM</td><td>2 hrs</td></tr>
+              <tr><td>02/28/26</td><td><span style="font-family:'DM Mono',monospace;">B3</span></td><td>8:00 AM</td><td>10:00 AM</td><td>2 hrs</td></tr>
+              <tr><td>02/25/26</td><td><span style="font-family:'DM Mono',monospace;">A2</span></td><td>7:30 AM</td><td>11:30 AM</td><td>4 hrs</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+ 
+      <!-- MY VEHICLES -->
+      <div id="s-page-vehicles" class="page">
+        <div class="page-title">My Vehicles</div>
+        <div class="page-sub">Register and manage your vehicles for parking access.</div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Registered Vehicles</div>
+          <div class="vehicle-list" id="vehicle-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Register a New Vehicle</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="form-row" style="margin:0;">
+              <label>Plate Number</label>
+              <input type="text" id="inp-plate" placeholder="e.g. ABC 1234" style="text-transform:uppercase;">
+            </div>
+            <div class="form-row" style="margin:0;">
+              <label>Vehicle Type</label>
+              <select id="inp-vtype">
+                <option value="">Select type</option>
+                <option>Car</option><option>Motorcycle</option><option>SUV</option><option>Van</option>
+              </select>
+            </div>
+            <div class="form-row" style="margin:0;">
+              <label>Color</label>
+              <input type="text" id="inp-color" placeholder="e.g. White">
+            </div>
+            <div class="form-row" style="margin:0;align-self:flex-end;">
+              <label>&nbsp;</label>
+              <button class="btn btn-maroon" onclick="registerVehicle()">Register Vehicle</button>
+            </div>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- PARKING SLOTS -->
+      <div id="s-page-slots" class="page">
+        <div class="page-title">Parking Slots</div>
+        <div class="page-sub">Real-time availability of all campus parking zones.</div>
+        <div class="zone-tabs">
+          <button class="zone-tab active" onclick="filterZone('all',this)">All Zones</button>
+          <button class="zone-tab" onclick="filterZone('A',this)">Zone A</button>
+          <button class="zone-tab" onclick="filterZone('B',this)">Zone B</button>
+          <button class="zone-tab" onclick="filterZone('C',this)">Zone C</button>
+        </div>
+        <div class="card">
+          <div style="display:flex;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:600;color:var(--green);">● Available</span>
+            <span style="font-size:12px;font-weight:600;color:var(--red);">● Occupied</span>
+            <span style="font-size:12px;font-weight:600;color:var(--amber);">● Reserved</span>
+          </div>
+          <div class="slot-grid" id="all-slot-grid"></div>
+        </div>
+      </div>
+ 
+      <!-- RESERVE -->
+      <div id="s-page-reserve" class="page">
+        <div class="page-title">Reserve a Parking Slot</div>
+        <div class="page-sub">Book an available slot in advance. Reservations are subject to real-time availability.</div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Available Slots</div>
+          <div id="reserve-slot-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+ 
+      <!-- HISTORY -->
+      <div id="s-page-history" class="page">
+        <div class="page-title">Parking History</div>
+        <div class="page-sub">Your complete parking activity log.</div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr><th>Record ID</th><th>Date</th><th>Slot</th><th>Vehicle</th><th>Entry</th><th>Exit</th><th>Duration</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span style="font-family:'DM Mono',monospace;font-size:12px;">#PR-001</span></td><td>03/02/26</td><td>A1</td><td>ABC 1234</td><td>7:00 AM</td><td>9:00 AM</td><td>2 hrs</td></tr>
+              <tr><td><span style="font-family:'DM Mono',monospace;font-size:12px;">#PR-002</span></td><td>02/28/26</td><td>B3</td><td>ABC 1234</td><td>8:00 AM</td><td>10:00 AM</td><td>2 hrs</td></tr>
+              <tr><td><span style="font-family:'DM Mono',monospace;font-size:12px;">#PR-003</span></td><td>02/25/26</td><td>A2</td><td>ABC 1234</td><td>7:30 AM</td><td>11:30 AM</td><td>4 hrs</td></tr>
+              <tr><td><span style="font-family:'DM Mono',monospace;font-size:12px;">#PR-004</span></td><td>02/20/26</td><td>C1</td><td>ABC 1234</td><td>8:00 AM</td><td>12:00 PM</td><td>4 hrs</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- =================== ADMIN APP =================== -->
+<div id="screen-admin" class="screen">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo" style="background:var(--gold);color:var(--maroon-dark);">A</div>
+        <div><span>ParkEase Admin<br><small>CIT-U System</small></span></div>
+      </div>
+      <div class="sidebar-user">
+        <div class="name">Admin</div>
+        <div class="role">System Administrator</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" onclick="showPage('a','adashboard',this)"><span class="icon">🏠</span> Dashboard</div>
+        <div class="nav-item" onclick="showPage('a','amonitoring',this)"><span class="icon">📡</span> Parking Monitoring</div>
+        <div class="nav-item" onclick="showPage('a','aslots',this)"><span class="icon">🅿️</span> Manage Slots</div>
+        <div class="nav-item" onclick="showPage('a','avehicles',this)"><span class="icon">🔍</span> Verify Vehicles</div>
+        <div class="nav-item" onclick="showPage('a','astudents',this)"><span class="icon">👥</span> Students</div>
+      </nav>
+      <div class="sidebar-footer">
+        <button onclick="logout()">⬅ Log Out</button>
+      </div>
+    </aside>
+ 
+    <div class="main-content">
+      <!-- ADMIN DASHBOARD -->
+      <div id="a-page-adashboard" class="page active">
+        <div class="topbar">
+          <div>
+            <div class="topbar-title">Admin Dashboard</div>
+            <div class="topbar-date" id="admin-date"></div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><div class="label">Total Parked Students</div><div class="value">12</div><div class="hint">Currently on campus</div></div>
+          <div class="stat-card"><div class="label">Available Slots</div><div class="value" id="ad-avail">8</div><div class="hint">Out of 12 total</div></div>
+          <div class="stat-card"><div class="label">Peak Hours</div><div class="value" style="font-size:16px;margin-top:4px;">7AM–9AM</div><div class="hint">Daily average</div></div>
+          <div class="stat-card"><div class="label">Registered Vehicles</div><div class="value">18</div><div class="hint">All students</div></div>
+        </div>
+        <div class="admin-grid">
+          <div class="card">
+            <div class="card-title"><span class="dot"></span> Slot Status Overview</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:14px;">Zone A</span>
+                <span><span class="badge badge-green">4 Available</span></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+                <span style="font-size:14px;">Zone B</span>
+                <span><span class="badge badge-amber">2 Reserved</span></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;">
+                <span style="font-size:14px;">Zone C</span>
+                <span><span class="badge badge-red">2 Occupied</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="dot"></span> Quick Actions</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button class="btn btn-maroon" onclick="showPage('a','aslots',document.querySelector('#screen-admin .nav-item:nth-child(3)'))">Manage Parking Slots</button>
+              <button class="btn btn-ghost" onclick="showPage('a','avehicles',document.querySelector('#screen-admin .nav-item:nth-child(4)'))">Verify Vehicles</button>
+              <button class="btn btn-ghost" onclick="showPage('a','amonitoring',document.querySelector('#screen-admin .nav-item:nth-child(2)'))">View Live Monitoring</button>
+            </div>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- MONITORING -->
+      <div id="a-page-amonitoring" class="page">
+        <div class="page-title">Parking Monitoring</div>
+        <div class="page-sub">Live view of all vehicles currently parked on campus.</div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Currently Parked Vehicles</div>
+          <table>
+            <thead><tr><th>Slot</th><th>Vehicle Plate</th><th>Vehicle Type</th><th>Student ID</th><th>Entry Time</th><th>Duration</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><span style="font-family:'DM Mono',monospace;">A1</span></td><td>ABC 1234</td><td>Car</td><td>2024-10045</td><td>7:00 AM</td><td>2 hrs</td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td><span style="font-family:'DM Mono',monospace;">A2</span></td><td>XYZ 9876</td><td>Motorcycle</td><td>2024-10089</td><td>7:30 AM</td><td>1.5 hrs</td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td><span style="font-family:'DM Mono',monospace;">B1</span></td><td>DEF 5678</td><td>SUV</td><td>2024-10112</td><td>8:00 AM</td><td>1 hr</td><td><span class="badge badge-green">Active</span></td></tr>
+              <tr><td><span style="font-family:'DM Mono',monospace;">C2</span></td><td>GHI 1111</td><td>Car</td><td>2024-10200</td><td>8:30 AM</td><td>0.5 hr</td><td><span class="badge badge-amber">Reserved</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Today's Exit Log</div>
+          <table>
+            <thead><tr><th>Slot</th><th>Vehicle Plate</th><th>Entry</th><th>Exit</th><th>Duration</th></tr></thead>
+            <tbody>
+              <tr><td>B3</td><td>JKL 2222</td><td>6:50 AM</td><td>8:50 AM</td><td>2 hrs</td></tr>
+              <tr><td>A3</td><td>MNO 3333</td><td>7:00 AM</td><td>9:30 AM</td><td>2.5 hrs</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+ 
+      <!-- MANAGE SLOTS -->
+      <div id="a-page-aslots" class="page">
+        <div class="page-title">Manage Parking Slots</div>
+        <div class="page-sub">Add, remove, or update the status of parking slots.</div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Add New Slot</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:12px;align-items:flex-end;">
+            <div class="form-row" style="margin:0;"><label>Slot Number</label><input type="text" id="inp-slotnum" placeholder="e.g. A5"></div>
+            <div class="form-row" style="margin:0;"><label>Zone</label>
+              <select id="inp-zone"><option>Zone A</option><option>Zone B</option><option>Zone C</option></select>
+            </div>
+            <div class="form-row" style="margin:0;"><label>Status</label>
+              <select id="inp-slotstatus"><option>Available</option><option>Occupied</option><option>Reserved</option></select>
+            </div>
+            <div><button class="btn btn-maroon" onclick="addSlot()">Add Slot</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> All Parking Slots</div>
+          <table id="slots-table">
+            <thead><tr><th>Slot ID</th><th>Slot Number</th><th>Zone</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="slots-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+ 
+      <!-- VERIFY VEHICLES -->
+      <div id="a-page-avehicles" class="page">
+        <div class="page-title">Verify Vehicles</div>
+        <div class="page-sub">Check and verify registered vehicles for authorized access.</div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Search Vehicle</div>
+          <div style="display:flex;gap:12px;">
+            <input type="text" id="inp-search-plate" placeholder="Enter plate number..." style="max-width:280px;padding:10px 13px;font-size:14px;border:1.5px solid var(--border);border-radius:var(--radius);font-family:'Outfit',sans-serif;background:var(--bg);">
+            <button class="btn btn-maroon" onclick="searchVehicle()">Search</button>
+          </div>
+          <div id="search-result" style="margin-top:18px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> All Registered Vehicles</div>
+          <table>
+            <thead><tr><th>Reg. No.</th><th>Plate Number</th><th>Type</th><th>Color</th><th>Student ID</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><span style="font-family:'DM Mono',monospace;font-size:12px;">PRN-0001</span></td><td>ABC 1234</td><td>Car</td><td>White</td><td>2024-10045</td><td><span class="badge badge-green">Verified</span></td></tr>
+              <tr><td><span style="font-family:'DM Mono',monospace;font-size:12px;">PRN-0002</span></td><td>XYZ 9876</td><td>Motorcycle</td><td>Black</td><td>2024-10089</td><td><span class="badge badge-green">Verified</span></td></tr>
+              <tr><td><span style="font-family:'DM Mono',monospace;font-size:12px;">PRN-0003</span></td><td>DEF 5678</td><td>SUV</td><td>Silver</td><td>2024-10112</td><td><span class="badge badge-amber">Pending</span></td></tr>
+              <tr><td><span style="font-family:'DM Mono',monospace;font-size:12px;">PRN-0004</span></td><td>GHI 1111</td><td>Car</td><td>Blue</td><td>2024-10200</td><td><span class="badge badge-green">Verified</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+ 
+      <!-- STUDENTS -->
+      <div id="a-page-astudents" class="page">
+        <div class="page-title">Registered Students</div>
+        <div class="page-sub">All student accounts with parking access.</div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Student ID</th><th>Name</th><th>Course</th><th>Year Level</th><th>Email</th><th>Vehicles</th></tr></thead>
+            <tbody>
+              <tr><td>24-1905-634 </td><td>Juan D. Cruz</td><td>BSIT</td><td>2nd Year</td><td>juanmartinez@cit.edu</td><td>1</td></tr>
+              <tr><td>24-1556-235  </td><td>Maria S. Reyes</td><td>BSCS</td><td>3rd Year</td><td>mariacondaridad@cit.edu</td><td>1</td></tr>
+              <tr><td>24-5924-624</td><td>Carlos M. Tan</td><td>BSECE</td><td>2nd Year</td><td>carlosmagsayo@cit.edu</td><td>1</td></tr>
+              <tr><td>24-5623-540</td><td>Ana L. Santos</td><td>BSIT</td><td>2st Year</td><td>anamarieanoos@cit.edu</td><td>1</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- RESERVE MODAL -->
+<div class="modal-overlay" id="reserve-modal">
+  <div class="modal-box">
+    <h3>Reserve Parking Slot</h3>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:16px;">You are reserving slot <strong id="modal-slot-name"></strong></p>
+    <div class="form-row">
+      <label>Select Vehicle</label>
+      <select id="modal-vehicle">
+        <option>ABC 1234 – Car (White)</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Expected Entry Time</label>
+      <input type="time" id="modal-time" value="07:00">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-maroon" onclick="confirmReserve()">Confirm Reservation</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="toast" id="toast"></div>
+ 
+
+</body>
+</html>
